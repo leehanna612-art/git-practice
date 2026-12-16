@@ -1,0 +1,35 @@
+{
+  "version": "v0.0.1",
+  "assets": [
+    {
+      "name": "메인 화면",
+      "path": "index.html",
+      "version": "v0.0.1",
+      "isCurrent": true
+    },
+    {
+      "name": "아카이브 화면",
+      "path": "release-archive.html",
+      "version": "v0.0.1",
+      "isCurrent": true
+    },
+    {
+      "name": "공통 스타일",
+      "path": "assets/style.css",
+      "version": "v0.0.1",
+      "isCurrent": true
+    },
+    {
+      "name": "화면 스크립트",
+      "path": "assets/release-notes.js",
+      "version": "v0.0.1",
+      "isCurrent": true
+    },
+    {
+      "name": "문서",
+      "path": "docs",
+      "version": "v0.0.1",
+      "isCurrent": true
+    }
+  ]
+}
