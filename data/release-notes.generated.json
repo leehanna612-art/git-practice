@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "v0.0.3",
+      "releasedAt": "2026-12-16",
+      "changes": [
+        "html lang 속성 복구",
+        "푸시 막히는 연습"
+      ]
+    },
+    {
       "version": "v0.0.2",
       "releasedAt": "2026-12-16",
       "changes": [
