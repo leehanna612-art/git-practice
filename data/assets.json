@@ -1,0 +1,9 @@
+{
+  "assets": [
+    { "name": "메인 화면", "path": "index.html" },
+    { "name": "아카이브 화면", "path": "release-archive.html" },
+    { "name": "공통 스타일", "path": "assets/style.css" },
+    { "name": "화면 스크립트", "path": "assets/release-notes.js" },
+    { "name": "문서", "path": "docs" }
+  ]
+}

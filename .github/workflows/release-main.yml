@@ -1,0 +1,84 @@
+name: Release main
+
+# main 에 push 되면: 검사 → 다음 버전 계산 → 릴리스노트 생성 → 릴리스 커밋 + 태그
+#                 → 전달본 별도 빌드·검사 → main·태그 공개 → frontend-handoff 브랜치 갱신
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check whether HEAD is already released
+        id: released
+        run: |
+          if git tag --points-at HEAD --list 'v[0-9]*.[0-9]*.[0-9]*' | grep -q .; then
+            echo 'value=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'value=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify
+        if: steps.released.outputs.value == 'false'
+        run: yarn verify
+
+      - name: Resolve next version
+        if: steps.released.outputs.value == 'false'
+        id: version
+        run: |
+          latest=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
+          next=$(node scripts/resolve-release-version.mjs "${latest:-v0.0.0}")
+          echo "value=$next" >> "$GITHUB_OUTPUT"
+
+      - name: Generate release notes
+        if: steps.released.outputs.value == 'false'
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.value }}
+        run: yarn release:notes
+
+      - name: Create release commit and tag
+        if: steps.released.outputs.value == 'false'
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add RELEASE_NOTES_DRAFT.md data
+          git commit -m "chore(release): ${RELEASE_VERSION}"
+          git tag -a "$RELEASE_VERSION" -m "$RELEASE_VERSION"
+          git diff --exit-code
+
+      - name: Build frontend handoff
+        if: steps.released.outputs.value == 'false'
+        run: node scripts/build-frontend-handoff.mjs "$RUNNER_TEMP/frontend-handoff"
+
+      - name: Verify frontend handoff
+        if: steps.released.outputs.value == 'false'
+        run: |
+          cd "$RUNNER_TEMP/frontend-handoff"
+          node "$GITHUB_WORKSPACE/scripts/verify.mjs"
+
+      - name: Publish release
+        if: steps.released.outputs.value == 'false'
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.value }}
+        run: git push origin HEAD:main "refs/tags/${RELEASE_VERSION}"
+
+      - name: Publish frontend handoff
+        if: steps.released.outputs.value == 'false'
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.value }}
+        run: bash scripts/publish-frontend-handoff.sh "$RUNNER_TEMP/frontend-handoff"

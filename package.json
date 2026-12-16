@@ -1,0 +1,14 @@
+{
+  "name": "git-practice",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "git config core.hooksPath .githooks",
+    "dev": "node scripts/dev.mjs",
+    "verify": "node scripts/verify.mjs",
+    "release:preview": "node scripts/build-release-notes.mjs --preview",
+    "frontend-handoff": "node scripts/build-frontend-handoff.mjs dist/frontend-handoff",
+    "release:notes": "node scripts/build-release-notes.mjs"
+  }
+}
